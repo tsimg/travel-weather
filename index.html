@@ -54,6 +54,23 @@ h2{margin:0;font-size:21px;line-height:1.2}
 .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#4aa3e8,#f0a417)}
 .legend{font-size:12px;color:var(--mute);padding:8px 0 4px}
 @media(max-width:600px){.row{grid-template-columns:4.6em 30px 2.4em minmax(40px,1fr) 2.4em 3.6em}.row .cd,.row .w,.row .sep{display:none}.row .amt{display:block;font-size:12px}}
+#itinBtn{font-weight:600}
+#itinBtn[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.itin{margin:8px max(4vw,16px) 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(16px,3vw,28px) 16px}
+.itin[hidden]{display:none}
+.itin h2{margin:0 0 4px;font-size:26px;line-height:1.2}
+.itin h3{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--line);font-size:19px}
+.itin h4{margin:16px 0 4px;font-size:16px}
+.itin p{margin:6px 0;max-width:75ch}
+.itin p.meta{color:var(--mute);font-size:14px;margin-bottom:10px}
+.itin em{font-style:normal}
+.tscroll{overflow-x:auto;margin:8px 0}
+.itin table{border-collapse:collapse;font-size:14px;min-width:100%}
+.itin th,.itin td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.itin th{font-weight:600;white-space:nowrap}.itin td{white-space:nowrap}
+.itin ul{margin:6px 0;padding-left:1.3em}
+@media(max-width:600px){.itin table{font-size:13px}.itin th,.itin td{padding-right:8px}.itin td{white-space:normal}.itin td:first-child{white-space:nowrap}}
+.ifoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 footer{padding:0 max(4vw,16px) 24px;font-size:12px;color:var(--mute)}
 footer a{color:inherit}
 </style>
@@ -65,11 +82,17 @@ footer a{color:inherit}
     <div class="meta" id="upd">Loading…</div>
   </div>
   <div class="ctrl">
+    <button id="itinBtn" type="button" aria-expanded="false" aria-controls="itin">Itinerary</button>
     <button id="unitBtn" type="button">Switch to °F</button>
     <button id="refBtn" type="button">Refresh</button>
     <button id="editBtn" type="button" aria-expanded="false">Edit cities</button>
   </div>
 </header>
+
+<section class="itin" id="itin" hidden aria-label="Trip itinerary">
+  <div id="itinBody"><p class="meta">Loading itinerary…</p></div>
+  <div class="ifoot"><span class="note" id="itinSrc"></span><button type="button" id="itinClose">Hide itinerary</button></div>
+</section>
 
 <section class="edit" id="edit">
   <div class="chips" id="chips"></div>
@@ -90,6 +113,110 @@ footer a{color:inherit}
 </div>
 
 <footer>Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (free, no account). Times shown are each city's local time. Page refreshes itself every 30 minutes.</footer>
+
+<script type="text/markdown" id="itinMd">
+# Christmas 2026 — Greece, Italy and Switzerland
+
+Wednesday 23 December 2026 – Friday 15 January 2027
+
+Three weeks across three countries: Christmas and New Year with family in Athens, then a south-to-north run through Italy by train, two nights high in the Swiss Alps, and home from Milan.
+
+## At a glance
+
+| Destination | Nights | Dates |
+| --- | --- | --- |
+| Athens, Greece | 10 | Thursday 24 December – Sunday 3 January |
+| Rome, Italy | 3 | Sunday 3 – Wednesday 6 January |
+| Florence, Italy | 3 | Wednesday 6 – Saturday 9 January |
+| Venice, Italy | 2 | Saturday 9 – Monday 11 January |
+| Pontresina, Switzerland | 2 | Monday 11 – Wednesday 13 January |
+| Milan, Italy | 1 | Wednesday 13 – Thursday 14 January |
+
+## Athens, Greece
+
+*10 nights · Thursday 24 December – Sunday 3 January*
+*Arriving 15:05 on Christmas Eve*
+
+Christmas and New Year with family. A long, unhurried stay with no fixed programme — the one stretch of the trip without a suitcase to pack.
+
+## Rome
+
+*3 nights · Sunday 3 – Wednesday 6 January*
+*Athens 08:35 → Rome Fiumicino 09:40, then the Leonardo Express into Termini*
+
+**Sunday** — Arrive and settle in, in the city by about 11:00. An easy first afternoon on foot: Piazza Venezia, the Trevi Fountain and the Spanish Steps, with the fountain floodlit by late afternoon.
+
+**Monday** — The Vatican Museums and the Sistine Chapel at opening, then St Peter's Basilica and the climb to the top of the dome, 551 steps and the best view in Rome. Castel Sant'Angelo or lunch in Prati afterwards.
+
+**Tuesday** — The Colosseum in the morning, with access to the arena floor, then down through the Roman Forum and up Palatine Hill. In the afternoon, the Borghese Gallery for Bernini's sculptures, with the gardens of Villa Borghese just outside.
+
+**Wednesday** — Epiphany. The Befana market in Piazza Navona in the morning, Italy's Christmas witch and a proper local spectacle, then the 13:35 train to Florence.
+
+## Florence
+
+*3 nights · Wednesday 6 – Saturday 9 January*
+*Rome Termini 13:35 → Florence S. M. Novella 15:11 (Frecciarossa 9422)*
+
+**Thursday** — The Uffizi Gallery at opening, then a long lunch at Mercato Centrale. In the afternoon, the Duomo and the climb up Brunelleschi's dome, 463 steps between the two shells, coming out above the rooftops.
+
+**Friday** — The Accademia for Michelangelo's David, then across the Arno to the Pitti Palace and the Boboli Gardens, or the artisan workshops of the Oltrarno. Up to Piazzale Michelangelo for sunset over the city, which falls around 16:50.
+
+**Saturday** — The 09:20 train to Venice, ten minutes' walk from the hotel to the station.
+
+## Venice
+
+*2 nights · Saturday 9 – Monday 11 January*
+*Florence S. M. Novella 09:20 → Venezia Santa Lucia 11:23 (Frecciarossa)*
+
+**Saturday** — Straight onto the number 1 vaporetto for the full length of the Grand Canal, forty-five minutes and the best introduction to the city there is. Then wander. January is low season, so the city is quiet and often beautifully foggy.
+
+**Sunday** — St Mark's Basilica in the morning, followed by the Doge's Palace and its Secret Itineraries tour through the attics, the torture chamber and Casanova's cell. In the afternoon, the Rialto market and a boat out to Murano for the glassblowing and Burano for the painted houses.
+
+**Monday** — A very early start, the 06:48 train, and the hotel is five flat minutes from the station.
+
+## Pontresina, the Engadine
+
+*2 nights · Monday 11 – Wednesday 13 January*
+*Venice 06:48 → Milan 09:16 · Milan 10:20 → Tirano 12:52 · lunch in Tirano*
+*Tirano 13:41 → Pontresina 15:51 (Rhaetian Railway, the Bernina line)*
+
+The journey is half the point. From Tirano the Rhaetian Railway climbs the Bernina line — a UNESCO World Heritage railway and the highest year-round rail crossing of the Alps at 2,253 metres — running from vineyards to glaciers in a little over two hours.
+
+**Tuesday** — The cable car up to Diavolezza at 2,978 metres, for the view across to Piz Bernina and the Morteratsch glacier. In the afternoon, the glacier valley trail at Morteratsch: flat, groomed and easy going, with markers showing where the ice reached in each past decade. Dinner over in St Moritz, ten minutes along the line.
+
+**Wednesday** — Back down the Bernina line on the 08:08.
+
+## Milan
+
+*1 night · Wednesday 13 – Thursday 14 January*
+*Pontresina 08:08 → Tirano 10:23 · Tirano 11:08 → Milano Centrale 13:43*
+
+**Wednesday** — The Duomo and its rooftop, where you walk out among the spires and flying buttresses. Then the Galleria Vittorio Emanuele II next door, and Castello Sforzesco, which holds Michelangelo's unfinished Rondanini Pietà, his last work and rarely crowded.
+
+## Home
+
+*Thursday 14 January · Milan Malpensa 13:55, into Adelaide Friday 15 January*
+
+Leave the hotel around 09:30. The Malpensa Express runs every half hour from Milano Centrale and takes about fifty-two minutes, which puts you at Terminal 1 by about 10:30 — three hours clear, with room for a late train.
+
+## Train times
+
+Every journey between cities is by rail except the short flight from Athens to Rome. The two airport links run every 15 and 30 minutes respectively, so there is no need to aim for a particular departure.
+
+| Date | Journey | Depart | Arrive | Service |
+| --- | --- | --- | --- | --- |
+| Sun 3 Jan | Fiumicino → Roma Termini | — | 32 min | Leonardo Express |
+| Wed 6 Jan | Roma Termini → Firenze SMN | 13:35 | 15:11 | Frecciarossa 9422 |
+| Sat 9 Jan | Firenze SMN → Venezia S. Lucia | 09:20 | 11:23 | Frecciarossa |
+| Mon 11 Jan | Venezia S. Lucia → Milano Centrale | 06:48 | 09:16 | Frecciarossa 9706 |
+| Mon 11 Jan | Milano Centrale → Tirano | 10:20 | 12:52 | Trenord regional |
+| Mon 11 Jan | Tirano → Pontresina | 13:41 | 15:51 | Rhaetian Railway R19 |
+| Wed 13 Jan | Pontresina → Tirano | 08:08 | 10:23 | Rhaetian Railway R19 |
+| Wed 13 Jan | Tirano → Milano Centrale | 11:08 | 13:43 | Trenord regional |
+| Thu 14 Jan | Milano Centrale → Malpensa T1 | — | 52 min | Malpensa Express |
+
+*Times are scheduled services as currently published and may shift slightly closer to the date.*
+</script>
 
 <script>
 {
@@ -212,6 +339,44 @@ $('res').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(
  if(cities.length>=MAX){$('msg').textContent=FULL;return}
  const g=found[+b.dataset.add];cities.push({name:g.name,admin1:g.admin1||'',country:g.country||'',lat:g.latitude,lon:g.longitude});
  save();$('q').value='';$('res').innerHTML='';load()});
+
+// Itinerary: read itinerary.md beside this page if present, otherwise the copy built into the page.
+function md(src){
+ const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+ const L=src.replace(/\r/g,'').split('\n'),out=[];let i=0;
+ const special=l=>/^\s*(#{1,4}\s|\||[-*]\s)/.test(l)&&!/^\*[^*\s]/.test(l.trim());
+ while(i<L.length){
+  const l=L[i];
+  if(!l.trim()){i++;continue}
+  let m=l.match(/^(#{1,4})\s+(.*)$/);
+  if(m){const n=Math.min(m[1].length+1,4);out.push(`<h${n}>${inl(m[2])}</h${n}>`);i++;continue}
+  if(l.trim().startsWith('|')){
+   const rows=[];while(i<L.length&&L[i].trim().startsWith('|'))rows.push(L[i++].trim());
+   const cells=r=>r.replace(/^\|/,'').replace(/\|$/,'').split('|').map(s=>s.trim());
+   const body=rows.filter((r,k)=>k>0&&!/^\|[\s:|-]+\|?$/.test(r));
+   out.push(`<div class="tscroll"><table><thead><tr>${cells(rows[0]).map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r=>`<tr>${cells(r).map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+   continue}
+  if(/^\s*[-*]\s+/.test(l)&&!/^\*[^*\s]/.test(l.trim())){
+   const items=[];while(i<L.length&&/^\s*[-*]\s+/.test(L[i]))items.push(L[i++].replace(/^\s*[-*]\s+/,''));
+   out.push(`<ul>${items.map(t=>`<li>${inl(t)}</li>`).join('')}</ul>`);continue}
+  const para=[];while(i<L.length&&L[i].trim()&&!(special(L[i])&&para.length))para.push(L[i++].trim());
+  const meta=para.every(p=>/^\*[^*].*\*$/.test(p));
+  out.push(`<p${meta?' class="meta"':''}>${para.map(inl).join('<br>')}</p>`)}
+ return out.join('\n');}
+let itinDone=false;
+async function loadItin(){
+ let src=null;
+ try{const r=await fetch('itinerary.md',{cache:'no-cache'});if(r.ok){const t=await r.text();if(t.trim()&&!/^\s*</.test(t))src=t}}catch(e){}
+ $('itinSrc').textContent=src?'':'Showing the copy saved in this page.';
+ $('itinBody').innerHTML=md(src||$('itinMd').textContent);itinDone=true;}
+function setItin(open){
+ $('itin').hidden=!open;$('itinBtn').setAttribute('aria-expanded',open);
+ $('itinBtn').textContent=open?'Hide itinerary':'Itinerary';
+ if(open&&!itinDone)loadItin();
+ try{history.replaceState(null,'',open?'#itinerary':location.pathname+location.search)}catch(e){}}
+$('itinBtn').addEventListener('click',()=>setItin($('itin').hidden));
+$('itinClose').addEventListener('click',()=>{setItin(false);$('itinBtn').focus();window.scrollTo({top:0})});
+if(location.hash==='#itinerary')setItin(true);
 
 load();
 setInterval(tick,60000);

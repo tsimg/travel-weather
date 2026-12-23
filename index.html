@@ -54,8 +54,21 @@ h2{margin:0;font-size:21px;line-height:1.2}
 .bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#4aa3e8,#f0a417)}
 .legend{font-size:12px;color:var(--mute);padding:8px 0 4px}
 @media(max-width:600px){.row{grid-template-columns:4.6em 30px 2.4em minmax(40px,1fr) 2.4em 3.6em}.row .cd,.row .w,.row .sep{display:none}.row .amt{display:block;font-size:12px}}
-#itinBtn{font-weight:600}
-#itinBtn[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tog{font-weight:600}
+.tog[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.fxgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin:12px 0}
+.fxc{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.itin .fxc h3{margin:0;padding:0;border:0;font-size:18px}
+.fxc .where{color:var(--mute);font-size:13px;margin-bottom:8px}
+.rate{font-size:20px;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rate span{font-weight:400;color:var(--mute);font-size:14px}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;margin-top:12px}
+.conv label{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.conv label:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.conv input{border:0;background:transparent;padding:9px 0;max-width:none;width:100%;font-variant-numeric:tabular-nums}
+.conv input:focus-visible{outline:none}
+.conv b{font-size:13px;color:var(--mute)}.conv .eq{color:var(--mute)}
+.ifoot .btns{display:flex;gap:8px;flex-wrap:wrap}
 .itin{margin:8px max(4vw,16px) 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(16px,3vw,28px) 16px}
 .itin[hidden]{display:none}
 .itin h2{margin:0 0 4px;font-size:26px;line-height:1.2}
@@ -82,7 +95,8 @@ footer a{color:inherit}
     <div class="meta" id="upd">Loading…</div>
   </div>
   <div class="ctrl">
-    <button id="itinBtn" type="button" aria-expanded="false" aria-controls="itin">Itinerary</button>
+    <button id="itinBtn" class="tog" type="button" aria-expanded="false" aria-controls="itin">Itinerary</button>
+    <button id="fxBtn" class="tog" type="button" aria-expanded="false" aria-controls="fx">Exchange rates</button>
     <button id="unitBtn" type="button">Switch to °F</button>
     <button id="refBtn" type="button">Refresh</button>
     <button id="editBtn" type="button" aria-expanded="false">Edit cities</button>
@@ -92,6 +106,14 @@ footer a{color:inherit}
 <section class="itin" id="itin" hidden aria-label="Trip itinerary">
   <div id="itinBody"><p class="meta">Loading itinerary…</p></div>
   <div class="ifoot"><span class="note" id="itinSrc"></span><button type="button" id="itinClose">Hide itinerary</button></div>
+</section>
+
+<section class="itin" id="fx" hidden aria-label="Exchange rates">
+  <h2>Exchange rates</h2>
+  <p class="meta" id="fxMeta">Loading rates…</p>
+  <div class="fxgrid" id="fxGrid"></div>
+  <p class="note">These are mid-market rates, halfway between the buying and selling price. Cards, banks and exchange counters add a margin on top, so expect a little less in practice. Type an amount in either box to convert.</p>
+  <div class="ifoot"><span class="note" id="fxSrc"></span><span class="btns"><button type="button" id="fxRef">Refresh rates</button><button type="button" id="fxClose">Hide exchange rates</button></span></div>
 </section>
 
 <section class="edit" id="edit">
@@ -369,14 +391,51 @@ async function loadItin(){
  try{const r=await fetch('itinerary.md',{cache:'no-cache'});if(r.ok){const t=await r.text();if(t.trim()&&!/^\s*</.test(t))src=t}}catch(e){}
  $('itinSrc').textContent=src?'':'Showing the copy saved in this page.';
  $('itinBody').innerHTML=md(src||$('itinMd').textContent);itinDone=true;}
-function setItin(open){
- $('itin').hidden=!open;$('itinBtn').setAttribute('aria-expanded',open);
- $('itinBtn').textContent=open?'Hide itinerary':'Itinerary';
- if(open&&!itinDone)loadItin();
- try{history.replaceState(null,'',open?'#itinerary':location.pathname+location.search)}catch(e){}}
-$('itinBtn').addEventListener('click',()=>setItin($('itin').hidden));
-$('itinClose').addEventListener('click',()=>{setItin(false);$('itinBtn').focus();window.scrollTo({top:0})});
-if(location.hash==='#itinerary')setItin(true);
+// Exchange rates: AUD against the trip's currencies, cached for 6 hours.
+const FX=[{c:'EUR',name:'Euro',where:'Greece and Italy'},{c:'AED',name:'UAE dirham',where:'Dubai'},{c:'CHF',name:'Swiss franc',where:'Switzerland'}];
+let fx=null;
+try{const s=JSON.parse(localStorage.getItem('ww.fx'));if(s&&s.rates&&FX.every(f=>s.rates[f.c]>0))fx=s}catch(e){}
+const okRates=r=>FX.every(f=>typeof r[f.c]==='number'&&r[f.c]>0);
+async function getFx(){
+ try{const r=await fetch('https://open.er-api.com/v6/latest/AUD');const j=await r.json();
+  if(j.result==='success'&&j.rates){const rates={};FX.forEach(f=>rates[f.c]=j.rates[f.c]);if(okRates(rates))return {rates,asof:j.time_last_update_unix*1000,src:'er'}}}catch(e){}
+ for(const u of ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/aud.min.json','https://latest.currency-api.pages.dev/v1/currencies/aud.min.json']){
+  try{const r=await fetch(u);const j=await r.json();
+   if(j.aud){const rates={};FX.forEach(f=>rates[f.c]=j.aud[f.c.toLowerCase()]);if(okRates(rates))return {rates,asof:Date.parse(j.date+'T00:00:00Z'),dateOnly:true,src:'fa'}}}catch(e){}}
+ throw new Error('No rate source answered');}
+const adl=(t,dateOnly)=>new Date(t).toLocaleString('en-AU',dateOnly?{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'}:{timeZone:'Australia/Adelaide',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(dateOnly?'':' Adelaide time');
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,'.').replace(/[^\d.]/g,''));return isFinite(n)?n:null};
+function renderFx(){
+ $('fxMeta').textContent='Rates published '+adl(fx.asof,fx.dateOnly)+'.';
+ $('fxSrc').innerHTML=fx.src==='er'?'Rates by <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a>':'Rates from the free <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">currency-api</a> project';
+ $('fxGrid').innerHTML=FX.map(f=>{const r=fx.rates[f.c],inv=1/r;
+  return `<div class="fxc"><h3>${f.c} · ${esc(f.name)}</h3><div class="where">${esc(f.where)}</div>
+   <div class="rate">1 ${f.c} = ${inv.toFixed(4)} <span>AUD</span></div>
+   <div class="rate">1 AUD = ${r.toFixed(4)} <span>${f.c}</span></div>
+   <div class="conv"><label><b>${f.c}</b><input inputmode="decimal" data-c="${f.c}" data-s="f" value="100" aria-label="Amount in ${esc(f.name)}"></label><span class="eq">=</span><label><b>AUD</b><input inputmode="decimal" data-c="${f.c}" data-s="a" value="${(100*inv).toFixed(2)}" aria-label="Amount in Australian dollars"></label></div></div>`}).join('');}
+async function loadFx(force){
+ if(fx)renderFx();
+ if(fx&&!force&&Date.now()-(fx.fetched||0)<6*3600e3)return;
+ if(!fx)$('fxMeta').textContent='Loading rates…';
+ $('fxRef').disabled=true;
+ try{const n=await getFx();n.fetched=Date.now();fx=n;try{localStorage.setItem('ww.fx',JSON.stringify(fx))}catch(e){}renderFx()}
+ catch(e){$('fxMeta').textContent=fx?'Couldn’t refresh just now. Showing rates published '+adl(fx.asof,fx.dateOnly)+'.':'Couldn’t load exchange rates. Check your connection and try Refresh rates.'}
+ finally{$('fxRef').disabled=false}}
+$('fxGrid').addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.c||!fx)return;
+ const r=fx.rates[t.dataset.c],v=num(t.value),other=$('fxGrid').querySelector(`input[data-c="${t.dataset.c}"][data-s="${t.dataset.s==='a'?'f':'a'}"]`);
+ other.value=v==null?'':(t.dataset.s==='a'?v*r:v/r).toFixed(2)});
+$('fxRef').addEventListener('click',()=>loadFx(true));
+
+// Panels: one open at a time, weather always visible below.
+const PANELS={itin:{btn:'itinBtn',label:'Itinerary',hide:'Hide itinerary',hash:'itinerary',open:()=>{if(!itinDone)loadItin()}},
+ fx:{btn:'fxBtn',label:'Exchange rates',hide:'Hide exchange rates',hash:'currency',open:()=>loadFx()}};
+function setPanel(id,open){
+ for(const k in PANELS){const p=PANELS[k],o=open&&k===id;$(k).hidden=!o;$(p.btn).setAttribute('aria-expanded',o);$(p.btn).textContent=o?p.hide:p.label}
+ if(open)PANELS[id].open();
+ try{history.replaceState(null,'',open?'#'+PANELS[id].hash:location.pathname+location.search)}catch(e){}}
+for(const k in PANELS)$(PANELS[k].btn).addEventListener('click',()=>setPanel(k,$(k).hidden));
+for(const [cl,k] of [['itinClose','itin'],['fxClose','fx']])$(cl).addEventListener('click',()=>{setPanel(k,false);$(PANELS[k].btn).focus();window.scrollTo({top:0})});
+for(const k in PANELS)if(location.hash==='#'+PANELS[k].hash)setPanel(k,true);
 
 load();
 setInterval(tick,60000);
